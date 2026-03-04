@@ -1,126 +1,127 @@
 # Form Builder
 
-Form Builder — система для створення та заповнення форм. Адмін-панель (захищена авторизацією) для CRUD форм і публічна частина для перегляду та заповнення опублікованих форм.
+Form Builder is a web app for creating and filling dynamic forms. It has an admin panel (protected by auth) for form CRUD and a public area to view and submit published forms.
 
-## Стек (відповідно до ТЗ)
+## Tech stack
 
-| Пункт             | Вибір                              |
-| ----------------- | ---------------------------------- |
-| Мова              | TypeScript                         |
-| Framework         | React Router 7 (наступник RemixJS) |
-| Валідація         | Zod                                |
-| ORM               | Prisma                             |
-| БД                | PostgreSQL                         |
-| Авторизація       | Session (httpOnly cookies)         |
-| UI                | Tailwind CSS                       |
-| API               | REST (loaders/actions)             |
-| Якість коду       | ESLint, Prettier                   |
-| Пакетний менеджер | npm                                |
-| Збірка            | Vite                               |
-| Середовище        | Docker Compose (PostgreSQL)        |
-| Документація      | README.md                          |
+| Item           | Choice                          |
+| -------------- | ------------------------------- |
+| Language      | TypeScript                      |
+| Framework     | React Router 7 (Remix successor)|
+| Validation    | Zod                             |
+| ORM           | Prisma                          |
+| Database      | PostgreSQL                      |
+| Auth          | Session (httpOnly cookies)      |
+| UI            | Tailwind CSS                    |
+| API           | REST (loaders/actions)          |
+| Code quality  | ESLint, Prettier                |
+| Package manager | npm                           |
+| Build         | Vite                            |
+| Environment   | Docker Compose (PostgreSQL)     |
+| Docs          | README.md                       |
 
-## Що реалізовано
+## What’s included
 
-### Адмін-панель (приватна зона)
+### Admin panel (private)
 
-- **CRUD форм**: створення, редагування, видалення форм.
-- **Типи полів**: `text` (label, placeholder, required, minLength, maxLength), `number` (label, placeholder, required, min, max, step), `textarea` (label, placeholder, required, minLength, maxLength, rows).
-- **Редактор форм**: екран редагування з прев’ю (список полів), клік по полю відкриває сайдбар із налаштуваннями поля.
-- **Збереження в БД**: структура форми зберігається в PostgreSQL через Prisma (JSONB для схеми полів).
-- **Add field with AI** (бонус): у редакторі форми блок «Add field with AI» — опис поля природною мовою; через **LangChain.js** спочатку запит до OpenAI, при 429/quota — fallback на Groq; валідація через Zod, поле додається до форми.
+- **Form CRUD**: create, edit, delete forms.
+- **Field types**: `text` (label, placeholder, required, minLength, maxLength), `number` (label, placeholder, required, min, max, step), `textarea` (label, placeholder, required, minLength, maxLength, rows).
+- **Form editor**: edit screen with preview (field list); clicking a field opens a sidebar with its settings.
+- **Persistence**: form structure is stored in PostgreSQL via Prisma (JSONB for the field schema).
+- **Add field with AI** (bonus): in the form editor, an “Add field with AI” block — describe the field in natural language; **LangChain.js** calls OpenAI first, falls back to Groq on 429/quota; response is validated with Zod and the field is added to the form.
 
-### Публічна частина
+### Public area
 
-- **Головна** (`/`): список доступних (опублікованих) форм.
-- **Заповнення форми** (`/forms/:id`): відкриття опублікованої форми, заповнення, після сабміту — модальне вікно з введеними даними для підтвердження, потім збереження відповіді.
+- **Home** (`/`): list of published forms.
+- **Fill form** (`/forms/:id`): open a published form, fill it, then a confirmation modal shows the entered data before saving the submission.
 
-### Авторизація
+### Auth
 
-- Реєстрація (`/register`), вхід (`/login`), вихід (`/logout`).
-- Захищені маршрути `/admin/*`: при відсутності сесії редірект на `/login` з `redirectTo`.
+- Register (`/register`), login (`/login`), logout (`/logout`).
+- Routes under `/admin/*` are protected; missing session redirects to `/login` with `redirectTo`.
 
-## Запуск
+## Getting started
 
-1. **База даних (Docker Compose):**
+1. **Database (Docker Compose):**
 
    ```bash
    docker compose up -d db
    ```
 
-2. **Змінні оточення:** у корені проєкту файл `.env`:
-   - `DATABASE_URL` — PostgreSQL (наприклад, `postgresql://form_builder:form_builder@localhost:5432/form_builder?schema=public`).
-   - `OPENAI_API_KEY` — ключ OpenAI для AI-генерації полів (опційно).
+2. **Environment variables** — in the project root, create or edit `.env`:
+   - `DATABASE_URL` — PostgreSQL connection string (e.g. `postgresql://form_builder:form_builder@localhost:5432/form_builder?schema=public`).
+   - `OPENAI_API_KEY` — optional; used for AI-generated fields.
+   - `GROQ_API_KEY` — **free** key for the same feature: [console.groq.com](https://console.groq.com). Used when OpenAI returns 429 (quota) or when no OpenAI key is set.
 
-- `GROQ_API_KEY` — **безкоштовний** ключ Groq для тієї ж фічі: [console.groq.com](https://console.groq.com). Якщо OpenAI повертає 429 (quota) або ключа немає, використовується Groq.
-
-3. **Міграції та генерація Prisma:**
+3. **Prisma generate and migrate:**
 
    ```bash
    npx prisma generate
    npx prisma migrate dev
    ```
 
-4. **Запуск додатку:**
+4. **Run the app:**
+
    ```bash
    npm install
    npm run dev
    ```
 
-Додаток доступний за замовчуванням на `http://localhost:5173`.
+   The app is available at `http://localhost:5173` by default.
 
-## Назва та іконка в браузері
+## App name and favicon
 
-- **Назва застосунку** задається в `app/root.tsx`: тег `<title>Form Builder</title>` і при потребі `<meta name="description" ... />`.
-- **Іконка (favicon)** у вкладці браузера:
-  - За замовчуванням використовується `public/favicon.svg`.
-  - Щоб поставити свою іконку: заміни файл `public/favicon.svg` на свій SVG або додай у `public/` файл `favicon.ico` і в `app/root.tsx` у масиві `links` додай рядок: `{ rel: "icon", href: "/favicon.ico" }`.
-  - Після зміни перезавантаж сторінку (іноді потрібне жорстке оновлення Ctrl+F5), щоб браузер підхопив нову іконку.
+- **App title** is set in `app/root.tsx`: `<title>Form Builder</title>` and optionally `<meta name="description" ... />`.
+- **Favicon** (browser tab icon):
+  - Default: `public/favicon.svg`.
+  - To use your own: replace `public/favicon.svg` with your SVG, or add `public/favicon.ico` and in `app/root.tsx` add to the `links` array: `{ rel: "icon", href: "/favicon.ico" }`.
+  - Reload the page (or hard refresh with Ctrl+F5) so the browser picks up the new icon.
 
-## Скрипти
+## Scripts
 
-- `npm run dev` — режим розробки.
-- `npm run build` — збірка для продакшену.
-- `npm run start` — запуск зібраного сервера.
-- `npm run typecheck` — перевірка типів TypeScript.
-- `npm run lint` — перевірка ESLint.
-- `npm run format` — форматування коду Prettier.
+- `npm run dev` — development server.
+- `npm run build` — production build.
+- `npm run start` — run the built server.
+- `npm run typecheck` — TypeScript type check.
+- `npm run lint` — ESLint.
+- `npm run format` — Prettier.
 
-## Структура проєкту (архітектура)
+## Project structure
 
 ```
 app/
-├── root.tsx              # Корінь: Layout, ErrorBoundary, глобальні links
+├── root.tsx              # Root: Layout, ErrorBoundary, global links
 ├── app.css
-├── routes.ts             # Оголошення маршрутів
-├── routes/               # Сторінки (один файл = маршрут)
-│   ├── forms._index.tsx  # Головна: список опублікованих форм
-│   ├── forms.$id.tsx     # Публічна форма: заповнення + модальне підтвердження
-│   ├── admin.forms._index.tsx   # Адмін: список усіх форм, CRUD
-│   ├── admin.forms.new.tsx      # Адмін: створення форми
-│   ├── admin.forms.$id.edit.tsx # Адмін: редактор форми (прев’ю + сайдбар)
+├── routes.ts             # Route definitions
+├── routes/               # Pages (one file per route)
+│   ├── forms._index.tsx  # Home: list of published forms
+│   ├── forms.$id.tsx     # Public form: fill + confirmation modal
+│   ├── admin.forms._index.tsx   # Admin: list of all forms, CRUD
+│   ├── admin.forms.new.tsx      # Admin: create form
+│   ├── admin.forms.$id.edit.tsx # Admin: form editor (preview + sidebar)
 │   ├── login.tsx
 │   ├── register.tsx
 │   ├── logout.tsx
-│   └── 404.tsx           # Catch-all для невідомих URL
+│   └── 404.tsx           # Catch-all for unknown URLs
 ├── features/
 │   ├── auth/
-│   │   └── auth.server.ts  # Сесії, requireUser, verifyLogin, login/logout
+│   │   └── auth.server.ts  # Sessions, requireUser, verifyLogin, login/logout
 │   └── forms/
 │       ├── schemas/        # Zod: field.schema.ts, form.schema.ts
-│       └── services/       # form.server.ts — робота з БД через Prisma
+│       ├── services/       # form.server.ts — DB via Prisma
+│       └── ai.server.ts    # LangChain.js: OpenAI / Groq for AI fields
 └── shared/
     └── lib/
-        └── db.server.ts    # Екземпляр Prisma (PostgreSQL)
+        └── db.server.ts    # Prisma client (PostgreSQL)
 prisma/
 ├── schema.prisma
 └── migrations/
 ```
 
-- **Маршрути** — тільки в `app/routes/`; логіка loader/action, UI компонент у одному файлі.
-- **Фіча forms** — схеми валідації (Zod) і серверні сервіси (Prisma) окремо від роутів; роути імпортують з `~/features/forms/`.
-- **Фіча auth** — логіка авторизації в `features/auth/`; маршрути імпортують звідси.
-- **Shared** — тільки спільна інфраструктура (БД); авторизація в `features/auth/`.
+- **Routes** live in `app/routes/`; each file holds loader/action logic and the page component.
+- **Forms feature** — Zod schemas and Prisma services in `~/features/forms/`; routes import from there.
+- **Auth feature** — auth logic in `features/auth/`; routes import from there.
+- **Shared** — only shared infra (DB); auth lives under `features/auth/`.
 
 ---
 
