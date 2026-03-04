@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: form-builder-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: form_builder
+      POSTGRES_USER: form_builder
+      POSTGRES_PASSWORD: form_builder
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
